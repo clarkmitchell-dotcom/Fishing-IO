@@ -49,16 +49,19 @@ canvas{display:block;width:100vw;height:100vh;cursor:crosshair}
 <div id="mod"><div class="mc"><h3 style="color:#e9d5ff">👑 Abyssal Console</h3><p style="font-size:11px;color:#94a3b8">Code: ABYSS</p><input id="mi" placeholder="Code..."><div style="display:flex;gap:8px"><button class="btn" id="ms" style="background:#9333ea;flex:1;justify-content:center">Unlock</button><button class="btn" id="mx" style="background:#334155;flex:1;justify-content:center">Close</button></div></div></div>
 <script>
 (()=>{
-const $=i=>document.getElementById(i),cv=$('g'),cx=cv.getContext('2d'),actx=new(window.AudioContext||webkitAudioContext)();
-let W=cv.width=innerWidth,H=cv.height=innerHeight,mute=0;onresize=()=>{W=cv.width=innerWidth;H=cv.height=innerHeight};
-const bp=(f,t='sine',d=.12)=>{if(mute)return;actx.state=='suspended'&&actx.resume();let o=actx.createOscillator(),g=actx.createGain();o.type=t;o.frequency.value=f;g.gain.setValueAtTime(.07,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+d);o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+d)};
+const $=i=>document.getElementById(i),cv=$('g'),cx=cv.getContext('2d');
+let W=cv.width=innerWidth,H=cv.height=innerHeight,mute=0,actx=null;
+onresize=()=>{W=cv.width=innerWidth;H=cv.height=innerHeight};
+const bp=(f,t='sine',d=.12)=>{if(mute)return;try{if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();if(actx.state=='suspended')actx.resume();let o=actx.createOscillator(),g=actx.createGain();o.type=t;o.frequency.value=f;g.gain.setValueAtTime(.07,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+d);o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+d)}catch(e){}};
 const B=[['Rowboat',220,'🚣',0],['Skiff',300,'⛵',120],['Trawler',380,'🛥️',650],['Research Ship',460,'🚢',3200],['Abyss Cruiser',560,'🛳️',18e3]];
 const R=[['Bamboo',28,220,0],['Fiberglass',48,340,100],['Carbon Pro',80,480,550],['Titanium Winch',135,650,2800],['Poseidon',240,900,15e3]];
 const L=[['Worm',0],['Spinner',150],['Glow Squid',800],['Bio-Pulse',4e3],['Void Crystal',22e3]];
 const F=[['sardine','Sardine','🐟',12,35,.7,[.05,.35],0,'#93c5fd'],['clown','Reef Clown','🐠',28,50,.9,[.08,.42],0,'#fb923c'],['puffer','Spiky Puffer','🐡',65,85,1.15,[.18,.55],1,'#fde047'],['tuna','Bluefin Tuna','🦈',150,140,1.4,[.25,.68],1,'#38bdf8'],['octo','Abyss Octopus','🐙',380,220,1.7,[.4,.82],2,'#c084fc'],['angler','Lantern Angler','🏮',950,340,2,[.55,.92],3,'#facc15'],['whale','Void Leviathan','🐋',2800,550,2.4,[.68,.98],4,'#818cf8'],['relic','Golden Relic','🔱',12e3,850,2.9,[.5,.98],4,'#f59e0b',1]];
 const WTH=[['☀️ Clear Seas',1,0,0],['🌦️ Warm Drizzle',1.25,1,'rgba(15,23,42,.2)'],['⛈️ Abyssal Storm',1.6,1,'rgba(2,6,23,.42)'],['✨ Starlight Tide',1.5,0,'rgba(49,16,92,.22)']];
 const def=()=>({c:25,a:0,b:0,r:0,l:0,ai:0,dx:{},adm:0,god:0,bt:null}),fmt=n=>Math.floor(n).toLocaleString();
-let S=Object.assign(def(),JSON.parse(localStorage.getItem('dsf')||'{}'));const sv=()=>localStorage.setItem('dsf',JSON.stringify(S));
+const ld=()=>{try{return JSON.parse(localStorage.getItem('dsf')||'{}')}catch(e){return{}}};
+const sv=()=>{try{localStorage.setItem('dsf',JSON.stringify(S))}catch(e){}};
+let S=Object.assign(def(),ld());
 const nBt=()=>{let p=F.filter(f=>!f[9]&&f[7]<=S.l+1),k=p[Math.random()*p.length|0],tg=2+(Math.random()*3|0);S.bt={id:k[0],n:k[1],i:k[2],c:0,tg,rw:Math.round(k[3]*tg*2.2)};sv()};if(!S.bt)nBt();
 let K={},md=0,bt={x:W*.4},hk={s:'idle',x:0,y:0,tx:0,ty:0,f:null,tn:0,st:100,ms:100},fs=[],ais=[],pt=[],tx=[],wi=0,wt=45,cb=1,cbt=0,fv=0,fva=0,fvt=0;
 const SK={chum:{c:0,m:18,a:0,d:10},sonar:{c:0,m:22,a:0,d:12},shock:{c:0,m:25,a:0,d:0}},wy=()=>Math.max(130,H*.22);
@@ -66,4 +69,3 @@ const addT=(x,y,t,c='#fde047')=>tx.push({x,y,t,c,l:1.4}),addP=(x,y,c,n=12)=>{for
 const spF=(bs=0)=>{let y0=wy(),tp=bs?F[7]:(()=>{let m=Math.min(4,S.l+(SK.chum.a>0?1:0)+(Math.random()<.25?1:0)),c=F.filter(f=>!f[9]&&f[7]<=m);return c[Math.random()*c.length|0]})();let d=Math.random()<.5?1:-1;fs.push({tp,x:d>0?-40:W+40,y:y0+25+(tp[6][0]+Math.random()*(tp[6][1]-tp[6][0]))*(H-y0-30),vx:d*(35+Math.random()*55+tp[7]*12),d,w:Math.random()*6.28,st:0})};
 for(let i=0;i<16;i++){spF();fs[i].x=Math.random()*W}
 const sAI=()=>{while(ais.length<S.ai)ais.push({x:Math.random()*(W-360)+40,d:Math.random()<.5?1:-1,t:2+Math.random()*4});ais.length=S.ai};sAI();
-
