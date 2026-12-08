@@ -1,70 +1,137 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Deep Sea Fleet: Abyssal Edition</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⛵</text></svg>">
-<style>
-*{box-sizing:border-box;margin:0;padding:0;user-select:none}
-body{overflow:hidden;background:#020617;font-family:system-ui,sans-serif;color:#e0f2fe}
-canvas{display:block;width:100vw;height:100vh;cursor:crosshair}
-#hud{position:fixed;top:12px;left:12px;display:flex;gap:8px;flex-wrap:wrap;pointer-events:none;z-index:10;max-width:calc(100vw - 340px)}
-.pill{background:rgba(6,20,38,.9);border:1px solid rgba(56,189,248,.45);padding:6px 12px;border-radius:999px;font-weight:700;font-size:12px}
-.fev{border-color:#f59e0b;color:#fde047}.fev.on{background:rgba(180,83,9,.9);box-shadow:0 0 15px #f59e0b}
-#panel{position:fixed;top:12px;right:12px;width:305px;max-height:calc(100vh - 24px);background:rgba(6,20,38,.93);border:1px solid #38bdf8;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:6px;z-index:20;overflow-y:auto}
-.hdr{display:flex;justify-content:space-between;align-items:center;font-weight:800;color:#38bdf8;font-size:14px}
-.ibtn{background:rgba(56,189,248,.15);border:1px solid #38bdf8;color:#e0f2fe;border-radius:6px;padding:2px 7px;cursor:pointer;font-size:12px}
-.tabs{display:flex;gap:4px}.tab{flex:1;background:#0f172a;border:1px solid #1e293b;color:#94a3b8;padding:5px;border-radius:7px;font-weight:700;font-size:11px;cursor:pointer;text-align:center}
-.tab.on{background:#0284c7;color:#fff;border-color:#38bdf8}.tab.adm{display:none;border-color:#a855f7;color:#e9d5ff}.tab.adm.ok{display:block}.tab.adm.on{background:#9333ea;color:#fff}
-.sec{display:none;flex-direction:column;gap:5px}.sec.on{display:flex}
-.btn{background:#0284c7;color:#fff;border:none;border-radius:8px;padding:7px 9px;cursor:pointer;font-weight:700;font-size:12px;text-align:left;display:flex;justify-content:space-between;align-items:center}
-.btn:hover:not(:disabled){filter:brightness(1.12)}.btn:disabled{opacity:.45;cursor:not-allowed}.btn small{font-weight:500;opacity:.9;font-size:10px;display:block}
-.abtn{background:linear-gradient(135deg,#7e22ce,#c026d3)}
-#reel{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);width:min(340px,90vw);background:rgba(15,23,42,.95);border:2px solid #f59e0b;border-radius:12px;padding:9px 12px;display:none;z-index:15;pointer-events:none}
-.bg{width:100%;height:8px;background:#1e293b;border-radius:5px;overflow:hidden;margin-top:3px}.bf{height:100%}
-#bty{background:rgba(12,74,110,.55);border:1px dashed #38bdf8;border-radius:8px;padding:6px 8px;font-size:11px}
-.dgrid{display:grid;grid-template-columns:1fr 1fr;gap:4px;max-height:250px;overflow-y:auto}
-.dc{background:#0f172a;border:1px solid #1e293b;border-radius:7px;padding:5px;font-size:11px;opacity:.5}.dc.ok{border-color:#0ea5e9;opacity:1}
-.hint{font-size:10px;color:#94a3b8;line-height:1.4;text-align:center}
-#mod{position:fixed;inset:0;background:rgba(2,6,23,.82);display:none;place-items:center;z-index:50}
-.mc{background:#0f172a;border:2px solid #a855f7;border-radius:14px;padding:15px;width:270px;text-align:center}
-.mc input{width:100%;padding:7px;margin:10px 0;border-radius:8px;border:1px solid #475569;background:#1e293b;color:#fff;text-align:center}
-</style>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Omniverse Fishing</title>
+<style>*{box-sizing:border-box;margin:0;padding:0}body{background:#02080d;color:#f8fafc;font:12px system-ui,sans-serif;height:100vh;overflow:hidden}button{transition:.1s}button:hover:not(:disabled){filter:brightness(1.15)}button:disabled{opacity:.45;cursor:not-allowed}::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:#030a10}::-webkit-scrollbar-thumb{background:#1e3a5f;border-radius:3px}</style>
 </head>
 <body>
-<canvas id="g"></canvas>
-<div id="hud"><div class="pill" id="hc">🪙 25</div><div class="pill" id="hg">🚣 Rowboat | 🎣 Bamboo</div><div class="pill fev" id="hf">🔥 1.0x | Fever 0%</div><div class="pill" id="hw">☀️ Clear Seas</div></div>
-<div id="reel"><div style="display:flex;justify-content:space-between;font-weight:800;font-size:13px;color:#fde047"><span id="rn">🐟</span><span>HOLD CLICK / SPACE!</span></div><div style="font-size:10px;color:#94a3b8;margin-top:4px">STAMINA</div><div class="bg"><div id="bs" class="bf" style="background:#facc15;width:100%"></div></div><div style="font-size:10px;color:#94a3b8;margin-top:5px">TENSION (Release &lt;100%!)</div><div class="bg"><div id="bt" class="bf" style="background:#38bdf8;width:25%"></div></div></div>
-<div id="panel">
-  <div class="hdr"><span>⛵ DEEP SEA FLEET</span><div><button class="ibtn" id="bc">🔑</button> <button class="ibtn" id="bm">🔊</button> <button class="ibtn" id="br">🗑️</button></div></div>
-  <div id="bty"></div>
-  <div class="tabs"><div class="tab on" data-t="gear">⚙️ Gear</div><div class="tab" data-t="skills">⚡ Skills</div><div class="tab" data-t="dex">📖 Dex</div><div class="tab adm" id="tadm" data-t="admin">👑 Admin</div></div>
-  <div class="sec on" id="tab-gear"><button class="btn" id="ub"></button><button class="btn" id="ur"></button><button class="btn" id="ul"></button><button class="btn" id="ua"></button><button class="btn" id="up" style="background:#7e22ce"></button></div>
-  <div class="sec" id="tab-skills"><button class="btn" id="sc" style="background:#d97706"></button><button class="btn" id="ss" style="background:#0891b2"></button><button class="btn" id="sk" style="background:#e11d48"></button></div>
-  <div class="sec" id="tab-dex"><div class="dgrid" id="dg"></div></div>
-  <div class="sec" id="tab-admin"><button class="btn abtn" id="ac1"><span>💰 +100,000 Coins</span><span>FREE</span></button><button class="btn abtn" id="ac2"><span>💎 +10M Coins</span><span>FREE</span></button><button class="btn abtn" id="aan"><span>⚓ +10 Anchors</span><span>+500%</span></button><button class="btn abtn" id="amx"><span>🚀 Max All Gear</span><span>MAX</span></button><button class="btn abtn" id="afv"><span>🔥 Fever Frenzy</span><span>2X</span></button><button class="btn abtn" id="abs"><span>🔱 Spawn Relic</span><span>BOSS</span></button><button class="btn abtn" id="agd"><span>⚡ God Line: OFF</span><span>CHEAT</span></button></div>
-  <div class="hint"><b>A/D or Arrows:</b> Steer | <b>Click/Space:</b> Cast &amp; Reel<br><b>1-4:</b> Upgrades | <b>Q/E/R:</b> Skills | <b>~:</b> Code</div>
-</div>
-<div id="mod"><div class="mc"><h3 style="color:#e9d5ff">👑 Abyssal Console</h3><p style="font-size:11px;color:#94a3b8">Code: ABYSS</p><input id="mi" placeholder="Code..."><div style="display:flex;gap:8px"><button class="btn" id="ms" style="background:#9333ea;flex:1;justify-content:center">Unlock</button><button class="btn" id="mx" style="background:#334155;flex:1;justify-content:center">Close</button></div></div></div>
 <script>
 (()=>{
-const $=i=>document.getElementById(i),cv=$('g'),cx=cv.getContext('2d');
-let W=cv.width=innerWidth,H=cv.height=innerHeight,mute=0,actx=null;
-onresize=()=>{W=cv.width=innerWidth;H=cv.height=innerHeight};
-const bp=(f,t='sine',d=.12)=>{if(mute)return;try{if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();if(actx.state=='suspended')actx.resume();let o=actx.createOscillator(),g=actx.createGain();o.type=t;o.frequency.value=f;g.gain.setValueAtTime(.07,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+d);o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+d)}catch(e){}};
-const B=[['Rowboat',220,'🚣',0],['Skiff',300,'⛵',120],['Trawler',380,'🛥️',650],['Research Ship',460,'🚢',3200],['Abyss Cruiser',560,'🛳️',18e3]];
-const R=[['Bamboo',28,220,0],['Fiberglass',48,340,100],['Carbon Pro',80,480,550],['Titanium Winch',135,650,2800],['Poseidon',240,900,15e3]];
-const L=[['Worm',0],['Spinner',150],['Glow Squid',800],['Bio-Pulse',4e3],['Void Crystal',22e3]];
-const F=[['sardine','Sardine','🐟',12,35,.7,[.05,.35],0,'#93c5fd'],['clown','Reef Clown','🐠',28,50,.9,[.08,.42],0,'#fb923c'],['puffer','Spiky Puffer','🐡',65,85,1.15,[.18,.55],1,'#fde047'],['tuna','Bluefin Tuna','🦈',150,140,1.4,[.25,.68],1,'#38bdf8'],['octo','Abyss Octopus','🐙',380,220,1.7,[.4,.82],2,'#c084fc'],['angler','Lantern Angler','🏮',950,340,2,[.55,.92],3,'#facc15'],['whale','Void Leviathan','🐋',2800,550,2.4,[.68,.98],4,'#818cf8'],['relic','Golden Relic','🔱',12e3,850,2.9,[.5,.98],4,'#f59e0b',1]];
-const WTH=[['☀️ Clear Seas',1,0,0],['🌦️ Warm Drizzle',1.25,1,'rgba(15,23,42,.2)'],['⛈️ Abyssal Storm',1.6,1,'rgba(2,6,23,.42)'],['✨ Starlight Tide',1.5,0,'rgba(49,16,92,.22)']];
-const def=()=>({c:25,a:0,b:0,r:0,l:0,ai:0,dx:{},adm:0,god:0,bt:null}),fmt=n=>Math.floor(n).toLocaleString();
-const ld=()=>{try{return JSON.parse(localStorage.getItem('dsf')||'{}')}catch(e){return{}}};
-const sv=()=>{try{localStorage.setItem('dsf',JSON.stringify(S))}catch(e){}};
-let S=Object.assign(def(),ld());
-const nBt=()=>{let p=F.filter(f=>!f[9]&&f[7]<=S.l+1),k=p[Math.random()*p.length|0],tg=2+(Math.random()*3|0);S.bt={id:k[0],n:k[1],i:k[2],c:0,tg,rw:Math.round(k[3]*tg*2.2)};sv()};if(!S.bt)nBt();
-let K={},md=0,bt={x:W*.4},hk={s:'idle',x:0,y:0,tx:0,ty:0,f:null,tn:0,st:100,ms:100},fs=[],ais=[],pt=[],tx=[],wi=0,wt=45,cb=1,cbt=0,fv=0,fva=0,fvt=0;
-const SK={chum:{c:0,m:18,a:0,d:10},sonar:{c:0,m:22,a:0,d:12},shock:{c:0,m:25,a:0,d:0}},wy=()=>Math.max(130,H*.22);
-const addT=(x,y,t,c='#fde047')=>tx.push({x,y,t,c,l:1.4}),addP=(x,y,c,n=12)=>{for(let i=0;i<n;i++){let a=Math.random()*6.28,s=40+Math.random()*140;pt.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,c,l:.6+Math.random()*.4})}};
-const spF=(bs=0)=>{let y0=wy(),tp=bs?F[7]:(()=>{let m=Math.min(4,S.l+(SK.chum.a>0?1:0)+(Math.random()<.25?1:0)),c=F.filter(f=>!f[9]&&f[7]<=m);return c[Math.random()*c.length|0]})();let d=Math.random()<.5?1:-1;fs.push({tp,x:d>0?-40:W+40,y:y0+25+(tp[6][0]+Math.random()*(tp[6][1]-tp[6][0]))*(H-y0-30),vx:d*(35+Math.random()*55+tp[7]*12),d,w:Math.random()*6.28,st:0})};
-for(let i=0;i<16;i++){spF();fs[i].x=Math.random()*W}
-const sAI=()=>{while(ais.length<S.ai)ais.push({x:Math.random()*(W-360)+40,d:Math.random()<.5?1:-1,t:2+Math.random()*4});ais.length=S.ai};sAI();
+const el=(t,s,p)=>{const e=document.createElement(t);if(s)e.style.cssText=s;if(p)p.appendChild(e);return e};
+const ov=el('div','position:fixed;inset:0;display:flex;flex-direction:column;background:#02080d',document.body),
+top=el('div','background:#010508;padding:6px 12px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1e293b',ov),
+hdr=el('b','font-size:13px;color:#38bdf8',top),ctr=el('div','display:flex;gap:6px',top),
+bStyle='color:#fff;border:0;padding:4px 9px;border-radius:4px;cursor:pointer;font-weight:bold',
+autoB=el('button',bStyle,ctr),modeB=el('button',bStyle,ctr),sndB=el('button',bStyle+';background:#1e3a8a',ctr),rstB=el('button',bStyle+';background:#7f1d1d',ctr);
+sndB.textContent='🔊';rstB.textContent='Reset';
+const stBar=el('div','background:#04111a;padding:5px 12px;font-size:11px;color:#7dd3fc;border-bottom:1px solid #0f293a;white-space:nowrap;overflow:hidden',ov),
+grid=el('div','display:flex;gap:10px;padding:10px;flex:1;min-height:0',ov),
+left=el('div','flex:1.45;background:#071722;border:1px solid #163042;border-radius:8px;padding:8px;display:flex;flex-direction:column',grid),
+cv=el('canvas','width:100%;height:300px;border-radius:6px;display:block;background:#0284c7',left);
+cv.width=780;cv.height=300;const ctx=cv.getContext('2d'),
+row=el('div','display:flex;flex-wrap:wrap;gap:5px;margin-top:8px',left),
+addB=(l,f)=>{const b=el('button','padding:7px 10px;background:#0f293a;color:#fff;border:1px solid #265370;border-radius:5px;cursor:pointer;font-weight:bold;font-size:11px',row);b.textContent=l;b.onclick=f;return b};
+addB('◀ Left (A)',()=>mv(-26));addB('▶ Right (D)',()=>mv(26));
+const fishB=addB('🎣 Cast (SPACE)',()=>act());fishB.style.flex='1';
+addB('💰 Sell All (E)',()=>dk());addB('🐠 Tank Fish',()=>toTank());
+const logB=el('div','background:#030a10;border:1px solid #102433;padding:7px;margin-top:8px;flex:1;overflow-y:auto;border-radius:5px;font-size:11px;line-height:1.45',left),
+right=el('div','flex:1.05;background:#071722;border:1px solid #163042;border-radius:8px;padding:8px;overflow-y:auto;display:flex;flex-direction:column;gap:6px',grid);
+
+const fmt=n=>{if(!isFinite(n))return'∞';if(n<1e3)return Math.floor(n).toLocaleString();const s=['','K','M','B','T','Qa','Qi','Sx','Sp','Oc','No','Dc'],e=Math.floor(Math.log10(n)/3);return(n/10**(e*3)).toFixed(2)+(s[e]||'e'+e*3)};
+let aCtx=null;const tone=(f,t='sine',d=.12)=>{if(!st.snd)return;try{aCtx=aCtx||new(window.AudioContext||window.webkitAudioContext)();const o=aCtx.createOscillator(),g=aCtx.createGain();o.type=t;o.frequency.value=f;g.gain.setValueAtTime(.07,aCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,aCtx.currentTime+d);o.connect(g);g.connect(aCtx.destination);o.start();o.stop(aCtx.currentTime+d)}catch(e){}};
+
+const ZONES=['Shore','Coral Reef','Drop-off','Deep Sea','Midnight Zone','Abyssal Trench','Magma Vent','The Void','Abyssal Core','Starlight Sea','Black Hole','Celestial Rift','Potato Dimension','Omniverse Core'];
+const ZLIM=[230,280,330,380,430,480,530,570,610,650,685,715,745,780];
+const BOATS='Wooden Skiff|0|8|230|#92400e;Speedboat|900|18|280|#f8fafc;Cruiser|4500|40|330|#38bdf8;Sport Yacht|22000|90|380|#f472b6;Trawler|95000|200|430|#f59e0b;Galleon|420000|450|480|#b45309;Submarine|1.8e6|1000|530|#a855f7;Bathysphere|8e6|2400|570|#10b981;Void Ark|4e7|6000|610|#6366f1;Star Dreadnought|2e8|15000|650|#ec4899;Cosmic Citadel|1.2e9|45000|685|#14b8a6;Black Hole Cruiser|8e9|130000|715|#7e22ce;Multiverse Yacht|6e10|450000|740|#f43f5e;Reality Breaker|5e11|1600000|760|#06b6d4;Singularity Ark|5e13|6500000|770|#818cf8;Omniverse Weaver|5e15|25000000|775|#f43f5e;🥔 POTATO BOAT|1e18|99999999|780|#eab308'.split(';').map(x=>x.split('|').map((v,i)=>i&&i<4?+v:v));
+const RODS='Driftwood Stick|0|1|0|1|#a16207;Fiberglass Rod|400|1.4|3|1.15|#38bdf8;Carbon Striker|3500|2|6|1.35|#94a3b8;Titanium Deep-Sea|28000|3|9|1.6|#e2e8f0;Laser Harpoon Rod|250000|4.5|12|2|#f43f5e;Abyssal Trident|2.5e6|6.5|15|2.5|#14b8a6;Magma Forged Rod|3e7|9.5|18|3.2|#ea580c;Void Siphon Rod|4e8|14|21|4.2|#a855f7;Starlight Weaver|6e9|20|24|5.5|#facc15;Singularity Caster|1e11|30|27|7.5|#6366f1;Celestial Seraph Rod|5e13|45|30|10|#bae6fd;🥔 Sovereign Spud Rod|2e16|70|34|15|#eab308;🌌 Omniverse Creator Rod|1e20|110|38|22|#f472b6;👑 OMEGA POTATO SCEPTER|1e24|250|45|50|#fef08a'.split(';').map(x=>x.split('|').map((v,i)=>i&&i<5?+v:v));
+const BAITS='Bread Crumbs|0|1|1|1|#d6d3d1;Nightcrawlers|600|1.25|1.15|1.1|#fb7185;Glow Shrimp|8000|1.6|1.35|1.25|#2dd4bf;Golden Minnow|120000|2.1|1.65|1.5|#facc15;Abyssal Squid|2.5e6|2.8|2.1|1.9|#c084fc;Void Essence|8e7|3.8|2.8|2.5|#818cf8;Starlight Nectar|5e9|5.2|3.8|3.4|#38bdf8;🥔 Golden Starch Lure|1e14|8|6|5|#eab308;🌌 Infinity Catalyst|5e18|13|10|8|#f43f5e'.split(';').map(x=>x.split('|').map((v,i)=>i&&i<5?+v:v));
+const PETS='Bubble Guppy|1|.4|.15|0|#38bdf8;Treasure Crab|3|.9|.3|1|#fb923c;Starlight Jelly|8|2|.6|2|#e879f9;Void Dragonling|20|4.5|1.2|3|#a855f7;🥔 Mini Spud|50|10|2.5|5|#eab308;👑 Omega Potato Pet|150|30|6|8|#fef08a'.split(';').map(x=>x.split('|').map((v,i)=>i&&i<5?+v:v));
+const FISH='Crab|0|15|#fb923c|7|12;Guppy|0|35|#38bdf8|6|14;Flounder|0|75|#a16207|9|16;Tarpon|0|150|#c084fc|11|20;Mackerel|1|220|#38bdf8|9|20;Parrotfish|1|380|#2dd4bf|10|22;Lionfish|1|620|#f43f5e|11|25;Barracuda|1|950|#94a3b8|13|28;Snapper|2|1400|#f87171|11|26;Grouper|2|2400|#854d0e|14|30;Mahi-Mahi|2|4100|#4ade80|14|32;Swordfish|2|7500|#60a5fa|17|36;Yellowfin|3|12000|#facc15|16|38;Bluefin|3|22000|#3b82f6|19|44;Manta Ray|3|38000|#64748b|22|48;Great White|3|65000|#cbd5e1|24|54;Anglerfish|4|110000|#eab308|14|50;Gulper Eel|4|190000|#a855f7|20|56;Giant Squid|4|320000|#f43f5e|25|62;Oarfish|4|550000|#38bdf8|28|68;Goblin Shark|5|900000|#fda4af|22|65;Coelacanth|5|1600000|#1e3a8a|21|70;Kraken|5|3200000|#14b8a6|28|78;Megalodon|5|6500000|#475569|32|85;Magma Eel|6|12000000|#ea580c|24|80;Obsidian Ray|6|25000000|#52525b|26|88;Leviathan|6|55000000|#dc2626|31|95;World Serpent|6|120000000|#facc15|36|105;Void Stalker|7|250000000|#7e22ce|25|95;Astral Jelly|7|600000000|#e879f9|24|105;Cthulhu|7|1.5e9|#059669|35|120;Void Dragon|7|3.2e9|#9333ea|37|125;Nebula Whale|8|6e9|#38bdf8|36|125;Chronos Ray|8|1.5e10|#f59e0b|34|130;Abyssal God|8|3.5e10|#ef4444|38|140;Core Titan|8|8e10|#fb7185|40|145;Supernova Squid|9|1.8e11|#f472b6|36|145;Solar Dragon|9|4e11|#facc15|40|155;Star Eater|9|9e11|#a855f7|42|165;Galactic Turtle|9|2e12|#06b6d4|45|175;Singularity Eel|10|5e12|#6366f1|38|180;Event Horizon|10|1.2e13|#ec4899|42|190;Dark Matter Ray|10|3e13|#8b5cf6|44|200;Universe Eater|10|8e13|#f43f5e|48|215;Seraphim Fin|11|2e14|#bae6fd|45|220;Aether Leviathan|11|8e14|#38bdf8|48|235;Celestial Phoenix|11|3e15|#facc15|50|250;Archangel Whale|11|1.2e16|#f8fafc|54|270;Tater Tot|12|5e16|#eab308|35|250;Baked Potato|12|2e17|#d97706|42|270;French Fry Eel|12|9e17|#facc15|48|290;🥔 Sovereign Spud|12|4e18|#fef08a|56|320;Quantum Carp|13|2e19|#38bdf8|52|330;Reality Leviathan|13|1e20|#a855f7|58|360;Infinity Serpent|13|6e20|#f43f5e|64|390;🌌 Omniverse Core|13|5e21|#ffffff|72|430'.split(';').map(x=>x.split('|').map((v,i)=>i===1||i===2||i>=4?+v:v));
+const MUTS=[['',1,.72,'#f8fafc'],['Shiny ',1.8,.14,'#fde047'],['Albino ',2.5,.07,'#e2e8f0'],['Neon ',4,.04,'#2dd4bf'],['Void ',8,.02,'#c084fc'],['🥔 Golden Starch ',20,.008,'#facc15'],['🌌 Cosmic ',50,.002,'#f472b6']];
+const def=()=>({cash:0,rp:0,boat:0,rod:0,bait:0,pets:[0,0,0,0,0,0],x:90,bag:[],tank:[],caught:{},auto:false,easy:false,snd:true,tab:'shop'});
+let st=def();try{const s=JSON.parse(localStorage.getItem('omni_fish'));if(s)st={...def(),...s}}catch(e){}
+const save=()=>{try{localStorage.setItem('omni_fish',JSON.stringify(st))}catch(e){}};
+let ph='idle',wt=0,dep=0,hf=null,prog=30,bPos=50,bDir=1,zCen=50,zDir=.4,aCd=0;
+
+const zIdx=()=>{const i=ZLIM.findIndex(l=>st.x<=l);return i<0?ZONES.length-1:i};
+const stats=()=>{
+  const b=BOATS[st.boat],r=RODS[st.rod],bt=BAITS[st.bait];
+  let pC=0,pL=0,pA=0;st.pets.forEach((c,i)=>{pC+=c*PETS[i][2];pL+=c*PETS[i][3];pA+=c*PETS[i][4]});
+  return{cap:b[2],maxX:b[3],pwr:r[2],hitW:Math.min(75,18+r[3]+(st.easy?22:0)),cMult:bt[4]*(1+pC)*(1+st.rp*.5),lMult:r[4]*bt[2]*(1+pL),mMult:bt[3],pAuto:pA,tInc:st.tank.reduce((s,f)=>s+f.inc,0)};
+};
+const log=(m,c='#cbd5e1')=>{const d=el('div',`color:${c};margin-bottom:2px`,logB);d.innerHTML=m;while(logB.children.length>50)logB.removeChild(logB.firstChild);logB.scrollTop=logB.scrollHeight};
+
+const mv=dx=>{const o=zIdx();st.x=Math.max(45,Math.min(stats().maxX,st.x+dx));if(ph!=='idle'){ph='idle';dep=0;hf=null}if(zIdx()!==o)log(`🌊 Entered <b>${ZONES[zIdx()]}</b>!`,'#38bdf8')};
+const roll=()=>{
+  const pool=FISH.filter(f=>f[1]===zIdx()),{lMult,mMult,cMult}=stats();
+  const w=pool.map((_,i)=>(i+1)**Math.min(2.5,Math.log10(lMult+1)*1.4)/(i+1));
+  let r=Math.random()*w.reduce((a,b)=>a+b,0),ch=pool[0];
+  for(let i=0;i<pool.length;i++){r-=w[i];if(r<=0){ch=pool[i];break}}
+  let mut=MUTS[0];for(let i=MUTS.length-1;i>0;i--)if(Math.random()<MUTS[i][2]*mMult){mut=MUTS[i];break}
+  const sz=.8+Math.random()*.5;
+  return{base:ch[0],name:mut[0]+ch[0],col:mut[0]?mut[3]:ch[3],size:Math.round(ch[4]*sz),diff:ch[5],val:Math.floor(ch[2]*mut[1]*sz*cMult)};
+};
+
+const act=()=>{
+  const{cap,hitW,pwr,pAuto}=stats();
+  if(ph==='idle'){
+    if(st.bag.length>=cap){log('⚠️ Cargo full! Sell fish or upgrade boat.','#f87171');return tone(150,'sawtooth',.18)}
+    ph='waiting';wt=Math.max(.4,1.8-pAuto*.08);dep=0;tone(320);
+  }else if(ph==='waiting'){ph='idle';dep=0;log('↩️ Reeled in early.','#94a3b8')}
+  else if(ph==='biting'){ph='reeling';prog=32;bPos=50;zCen=50;tone(540,'triangle',.15)}
+  else if(ph==='reeling'){
+    if(Math.abs(bPos-zCen)<=hitW/2){
+      prog+=18+(pwr*6)/Math.max(1,hf.diff*.06);tone(620+prog*3,'sine',.09);
+      if(prog>=100){st.bag.push(hf);st.caught[hf.base]=(st.caught[hf.base]||0)+1;log(`🎣 Caught <b>${hf.name}</b> (${hf.size}cm) — <b>$${fmt(hf.val)}</b>!`,hf.col);tone(780,'triangle',.18);ph='idle';dep=0;hf=null;save()}
+    }else{
+      prog=Math.max(0,prog-14);tone(180,'sawtooth',.14);
+      if(prog<=0){log(`💨 <b>${hf.name}</b> broke free!`,'#f87171');ph='idle';dep=0;hf=null}
+    }
+  }
+};
+const dk=()=>{if(!st.bag.length)return log('ℹ️ No fish to sell.','#94a3b8');const t=st.bag.reduce((s,f)=>s+f.val,0);st.cash+=t;log(`💰 Sold <b>${st.bag.length}</b> fish for <b>+$${fmt(t)}</b>!`,'#4ade80');st.bag=[];tone(880,'sine',.2);save();renderR()};
+const toTank=()=>{if(!st.bag.length)return log('ℹ️ Catch a fish first!','#94a3b8');if(st.tank.length>=12)return log('⚠️ Aquarium full (12/12).','#fbbf24');const f=st.bag.pop(),inc=Math.max(1,Math.floor(f.val*.15));st.tank.push({name:f.name,col:f.col,size:f.size,inc,x:60+Math.random()*600,y:25+Math.random()*120,vx:(Math.random()>.5?1:-1)*(.4+Math.random()*.6)});log(`🐠 Tanked <b>${f.name}</b> (+$${fmt(inc)}/s)!`,'#38bdf8');tone(660);save();renderR()};
+
+const updTop=()=>{autoB.textContent=`🤖 Auto: ${st.auto?'ON':'OFF'}`;autoB.style.background=st.auto?'#0284c7':'#334155';modeB.textContent=`${st.easy?'🟢 Chill':'⚡ Standard'}`;modeB.style.background=st.easy?'#16a34a':'#475569'};
+autoB.onclick=()=>{st.auto=!st.auto;updTop()};modeB.onclick=()=>{st.easy=!st.easy;updTop()};sndB.onclick=()=>{st.snd=!st.snd;sndB.textContent=st.snd?'🔊':'🔇'};
+rstB.onclick=()=>{if(confirm('Reset all progress?')){localStorage.removeItem('omni_fish');st=def();ph='idle';renderR();log('🔄 Save reset.','#f87171')}};updTop();
+window.addEventListener('keydown',e=>{if(e.code==='KeyA'||e.code==='ArrowLeft')mv(-26);if(e.code==='KeyD'||e.code==='ArrowRight')mv(26);if(e.code==='Space'){e.preventDefault();act()}if(e.code==='KeyE')dk()});
+
+const renderR=()=>{
+  right.innerHTML='';
+  const nav=el('div','display:flex;gap:4px;border-bottom:1px solid #1e3a5f;padding-bottom:6px',right);
+  [['shop','🛒 Upgrades'],['tank',`🐠 Tank (${st.tank.length}/12)`],['rb','✨ Pets/Rebirth'],['dex',`📖 Dex (${Object.keys(st.caught).length}/${FISH.length})`]].forEach(([id,l])=>{
+    const b=el('button',`flex:1;padding:5px;border-radius:4px;border:0;cursor:pointer;font-weight:bold;font-size:11px;background:${st.tab===id?'#0284c7':'#0f293a'};color:#fff`,nav);
+    b.textContent=l;b.onclick=()=>{st.tab=id;renderR()};
+  });
+  const c=el('div','display:flex;flex-direction:column;gap:7px;overflow-y:auto',right);
+  const card=(title,sub,col,btnTxt,bg,dis,fn)=>{
+    const d=el('div','background:#0b1f2e;border:1px solid #1e3a5f;border-radius:6px;padding:8px',c);
+    d.innerHTML=`<div style="font-weight:bold;color:${col}">${title}</div><div style="color:#94a3b8;font-size:11px;margin:3px 0 6px">${sub}</div>`;
+    if(btnTxt){const b=el('button',`width:100%;padding:6px;background:${bg};color:#fff;border:0;border-radius:4px;font-weight:bold;cursor:pointer`,d);b.textContent=btnTxt;b.disabled=dis;b.onclick=fn}
+    else d.innerHTML+=`<b style="color:#facc15">MAXED OUT</b>`;
+  };
+  if(st.tab==='shop'){
+    const nb=BOATS[st.boat+1],nr=RODS[st.rod+1],nbt=BAITS[st.bait+1];
+    card(`🚤 ${BOATS[st.boat][0]}`,`Cargo: ${fmt(BOATS[st.boat][2])} | Max Zone: ${ZONES[ZLIM.findIndex(l=>BOATS[st.boat][3]<=l)]||'Omniverse'}`,'#38bdf8',nb?`Upgrade: ${nb[0]} ($${fmt(nb[1])})`:null,'#0284c7',nb&&st.cash<nb[1],()=>{st.cash-=nb[1];st.boat++;tone(700,'triangle');save();renderR()});
+    card(`🎣 ${RODS[st.rod][0]}`,`Power: ${RODS[st.rod][2]}x | Luck: ${RODS[st.rod][4]}x`,'#f472b6',nr?`Upgrade: ${nr[0]} ($${fmt(nr[1])})`:null,'#db2777',nr&&st.cash<nr[1],()=>{st.cash-=nr[1];st.rod++;tone(740,'triangle');save();renderR()});
+    card(`🪱 ${BAITS[st.bait][0]}`,`Rare: ${BAITS[st.bait][2]}x | Mut: ${BAITS[st.bait][3]}x | Cash: ${BAITS[st.bait][4]}x`,'#2dd4bf',nbt?`Upgrade: ${nbt[0]} ($${fmt(nbt[1])})`:null,'#0d9488',nbt&&st.cash<nbt[1],()=>{st.cash-=nbt[1];st.bait++;tone(780,'triangle');save();renderR()});
+  }else if(st.tab==='tank'){
+    card(`🐠 Passive Income: +$${fmt(stats().tInc)}/s`,'Use "🐠 Tank Fish" to display catches and earn passive cash.','#38bdf8',' ','#000',true);c.lastChild.lastChild.remove();
+    st.tank.forEach((f,i)=>{const r=el('div','display:flex;justify-content:space-between;align-items:center;background:#091926;border:1px solid #163042;padding:6px 8px;border-radius:5px',c);r.innerHTML=`<div><b style="color:${f.col}">${f.name}</b> (${f.size}cm)<div style="color:#4ade80">+$${fmt(f.inc)}/s</div></div>`;const b=el('button','background:#991b1b;color:#fff;border:0;padding:4px 8px;border-radius:4px;cursor:pointer',r);b.textContent='Release';b.onclick=()=>{st.tank.splice(i,1);save();renderR()}});
+  }else if(st.tab==='rb'){
+    const pRP=Math.floor(Math.sqrt(st.cash/1e6));
+    card(`✨ Rebirth Points: ${fmt(st.rp)} (+${fmt(st.rp*50)}% Cash)`,'Resets Cash, Boat, Rod, Bait & Bag for RP (Req: $1M).','#c084fc',pRP>0?`Rebirth (+${fmt(pRP)} RP)`:'Need $1.00M Cash','#7e22ce',pRP<=0,()=>{st.rp+=pRP;st.cash=st.boat=st.rod=st.bait=0;st.bag=[];st.x=90;ph='idle';tone(920,'triangle',.3);save();renderR()});
+    PETS.forEach((p,i)=>{const cnt=st.pets[i]||0,cost=Math.ceil(p[1]*1.5**cnt),r=el('div','display:flex;justify-content:space-between;align-items:center;background:#0b1f2e;border:1px solid #1e3a5f;padding:6px 8px;border-radius:5px',c);r.innerHTML=`<div><b style="color:${p[5]}">${p[0]}</b> (${cnt})<div style="color:#94a3b8">+${Math.round(p[2]*100)}% Cash | +${Math.round(p[3]*100)}% Luck | +${p[4]} AutoSpd</div></div>`;const b=el('button','background:#0284c7;color:#fff;border:0;padding:5px 9px;border-radius:4px;font-weight:bold;cursor:pointer',r);b.textContent=`${cost} RP`;b.disabled=st.rp<cost;b.onclick=()=>{st.rp-=cost;st.pets[i]=cnt+1;tone(760);save();renderR()}});
+  }else{
+    const g=el('div','display:grid;grid-template-columns:1fr 1fr;gap:4px',c);
+    FISH.forEach(f=>{const s=st.caught[f[0]]||0,d=el('div',`background:#091926;border:1px solid ${s?'#1e3a5f':'#0f2130'};padding:5px;border-radius:4px`,g);d.innerHTML=s?`<b style="color:${f[3]}">${f[0]}</b> (${ZONES[f[1]]})<div style="color:#94a3b8">Caught: ${s} | $${fmt(f[2])}</div>`:`<span style="color:#475569">??? (${ZONES[f[1]]})</span>`});
+  }
+};
+
+let last=performance.now(),pT=0;
+const zCols=['#0284c7','#0ea5e9','#0369a1','#1d4ed8','#1e3a8a','#312e81','#7f1d1d','#3b0764','#4c1d95','#0f766e','#090d16','#3730a3','#854d0e','#701a75'];
+const loop=now=>{
+  const dt=Math.min(.1,(now-last)/1e3);last=now;const S=stats(),z=zIdx();
+  pT+=dt;if(pT>=1){st.cash+=S.tInc;pT=0}
+  if(ph==='waiting'){dep=Math.min(130,dep+180*dt);if((wt-=dt)<=0){hf=roll();ph='biting';wt=2.5;tone(520,'square',.15);log('❗ Bite! Press <b>SPACE</b>!','#facc15')}}
+  else if(ph==='biting'){if(st.auto)act();else if((wt-=dt)<=0){log('💨 Got away!','#94a3b8');ph='idle';dep=0}}
+  else if(ph==='reeling'){
+    bPos+=bDir*((st.easy?38:62)+hf.diff*.45)*dt;if(bPos>=96){bPos=96;bDir=-1}if(bPos<=4){bPos=4;bDir=1}
+    zCen+=zDir*18*dt;if(zCen>=82||zCen<=18)zDir*=-1;
+    if(st.auto&&(aCd-=dt)<=0&&Math.abs(bPos-zCen)<=S.hitW/2){act();aCd=Math.max(.12,.35-S.pAuto*.02)}
+  }else if(ph==='idle'&&st.auto)st.bag.length>=S.cap?dk():act();
+
+  hdr.textContent=`💰 $${fmt(st.cash)} | ✨ ${fmt(st.rp)} RP | 🚤 ${st.bag.length}/${S.cap} | 🐠 +$${fmt(S.tInc)}/s`;
+  stBar.textContent=`📍 ${z+1}/14: ${ZONES[z]} • 🎣 ${RODS[st.rod][0]} • 🪱 ${BAITS[st.bait][0]} • 🍀 ${S.lMult.toFixed(2)}x • 💵 ${fmt(S.cMult)}x`;
