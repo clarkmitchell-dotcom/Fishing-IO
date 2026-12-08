@@ -135,3 +135,25 @@ const loop=now=>{
 
   hdr.textContent=`💰 $${fmt(st.cash)} | ✨ ${fmt(st.rp)} RP | 🚤 ${st.bag.length}/${S.cap} | 🐠 +$${fmt(S.tInc)}/s`;
   stBar.textContent=`📍 ${z+1}/14: ${ZONES[z]} • 🎣 ${RODS[st.rod][0]} • 🪱 ${BAITS[st.bait][0]} • 🍀 ${S.lMult.toFixed(2)}x • 💵 ${fmt(S.cMult)}x`;
+fishB.textContent=ph==='idle'?'🎣 Cast (SPACE)':ph==='waiting'?'⏳ Waiting...':ph==='biting'?'❗ HOOK NOW! (SPACE)':⚡ REEL (${Math.floor(prog)}%);
+fishB.style.background=ph==='biting'?'#eab308':ph==='reeling'?'#16a34a':'#0284c7';
+ctx.clearRect(0,0,780,300);
+const g=ctx.createLinearGradient(0,0,0,110);g.addColorStop(0,'#020617');g.addColorStop(1,'#0c4a6e');ctx.fillStyle=g;ctx.fillRect(0,0,780,110);
+let px=0;ZLIM.forEach((l,i)=>{ctx.fillStyle=zCols[i];ctx.fillRect(px,110,l-px,190);px=l});
+ctx.fillStyle='#451a03';ctx.fillRect(0,95,42,205);ctx.fillStyle='#78350f';ctx.fillRect(0,90,52,8);
+if(S.maxX<780){ctx.strokeStyle='rgba(248,113,113,.5)';ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(S.maxX,95);ctx.lineTo(S.maxX,300);ctx.stroke();ctx.setLineDash([])}
+st.tank.forEach(tf=>{tf.x+=tf.vx;if(tf.x<60||tf.x>740)tf.vx*=-1;ctx.fillStyle=tf.col;ctx.globalAlpha=.55;ctx.beginPath();ctx.ellipse(tf.x,120+tf.y,Math.min(18,tf.size*.25),Math.min(9,tf.size*.12),0,0,7);ctx.fill();ctx.globalAlpha=1});
+ctx.fillStyle=BOATS[st.boat][4];ctx.beginPath();ctx.moveTo(st.x-22,102);ctx.lineTo(st.x+22,102);ctx.lineTo(st.x+15,114);ctx.lineTo(st.x-15,114);ctx.fill();
+ctx.fillStyle='#f8fafc';ctx.fillRect(st.x-4,88,8,14);ctx.strokeStyle=RODS[st.rod][5];ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(st.x+2,94);ctx.lineTo(st.x+22,78);ctx.stroke();
+if(ph!=='idle'){ctx.strokeStyle='#e2e8f0';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(st.x+22,78);ctx.lineTo(st.x+22,112+dep);ctx.stroke();ctx.fillStyle=ph==='biting'?'#facc15':'#ef4444';ctx.beginPath();ctx.arc(st.x+22,112+dep,ph==='biting'?6:4,0,7);ctx.fill()}
+if(ph==='reeling'){
+ctx.fillStyle='rgba(2,6,23,.88)';ctx.fillRect(214,18,352,46);ctx.strokeStyle='#38bdf8';ctx.strokeRect(214,18,352,46);
+const zw=(S.hitW/100)*340;ctx.fillStyle='#16a34a';ctx.fillRect(220+(zCen/100)*340-zw/2,24,zw,22);
+ctx.fillStyle='#facc15';ctx.fillRect(220+(bPos/100)340-3,22,6,26);
+ctx.fillStyle='#1e293b';ctx.fillRect(220,51,340,6);ctx.fillStyle='#38bdf8';ctx.fillRect(220,51,340(prog/100),6);
+}
+ctx.fillStyle='rgba(255,255,255,.85)';ctx.font='bold 13px system-ui';ctx.fillText(Zone ${z+1}: ${ZONES[z]},62,22);
+requestAnimationFrame(loop);
+};
+renderR();log('🌊 Welcome! Press Cast (SPACE) to fish.','#38bdf8');requestAnimationFrame(loop);
+})();
